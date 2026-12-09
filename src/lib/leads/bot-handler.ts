@@ -53,7 +53,8 @@ export function botLeadHandler(deps = defaults) {
       const { count, error: countError } = await service.from('contact_leads')
         .select('id', { count: 'exact', head: true }).eq('conversation_id', lead.conversation_id).eq('is_warm', false)
       if (countError) return json({ ok: false, error: 'Error al consultar conversación.' }, 500)
-      if ((count ?? 0) >= 4) return json({ ok: false, error: 'Límite de leads por conversación.' }, 429)
+      // Same limit as public.enforce_bot_lead_limit(): six projects per conversation.
+      if ((count ?? 0) >= 6) return json({ ok: false, error: 'Límite de leads por conversación.' }, 429)
       const result = await deps.createLead({ ...lead, is_warm: warm }, {
         channel: 'bot', project, warm,
         ip: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
